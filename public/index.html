@@ -1,0 +1,248 @@
+<!-- Declara ao navegador que este documento segue o padrão HTML5 -->
+<!DOCTYPE html>
+<!-- Abre o elemento raiz da página e define o idioma como Português do Brasil -->
+<html lang="pt-BR">
+<head>
+    <!-- Define a codificação UTF-8 para exibir acentos e cedilha corretamente -->
+    <meta charset="UTF-8">
+    <!-- Ajusta a largura da página ao tamanho da tela (responsividade em celulares e PCs) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Título exibido na aba do navegador -->
+    <title>Help-Desk T.I. | Suporte Corporativo</title>
+    <!-- Conecta o arquivo de estilos CSS localizado na mesma pasta 'public' -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ==================================================================== -->
+    <!-- TELA 1: LOGIN DE ACESSO (Visível inicialmente)                       -->
+    <!-- ==================================================================== -->
+    <section id="tela-login" class="container-login">
+        <!-- Caixa branca centralizada com sombra -->
+        <div class="card-login">
+            <!-- Título principal do sistema -->
+            <h1>Help-Desk <span class="destaque">T.I.</span></h1>
+            <p class="subtitulo">Portal de Atendimento e Suporte Técnico</p>
+
+            <!-- Formulário capturado pelo JavaScript para enviar via JSON -->
+            <form id="form-login">
+                <!-- Grupo de campo: E-mail -->
+                <div class="campo">
+                    <label for="login-email">E-mail Corporativo</label>
+                    <input type="email" id="login-email" placeholder="ex: carlos@empresa.com" required>
+                </div>
+
+                <!-- Grupo de campo: Senha -->
+                <div class="campo">
+                    <label for="login-senha">Senha</label>
+                    <input type="password" id="login-senha" placeholder="Digite sua senha" required>
+                </div>
+
+                <!-- Botão que dispara o evento 'submit' do formulário -->
+                <button type="submit" class="btn btn-primario btn-bloco">Entrar no Sistema</button>
+            </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- BARRA SUPERIOR (Começa com a classe 'oculto' até o login dar certo)  -->
+    <!-- ==================================================================== -->
+    <header id="navbar" class="navbar oculto">
+        <!-- Lado esquerdo: Nome do sistema e etiqueta do perfil logado -->
+        <div class="navbar-marca">
+            <h2>Help-Desk <span>T.I.</span></h2>
+            <span id="badge-perfil" class="badge-perfil">Perfil</span>
+        </div>
+
+        <!-- Lado direito: Nome/Setor do usuário e botão para encerrar sessão -->
+        <div class="navbar-usuario">
+            <span id="info-usuario-logado">Olá, Usuário</span>
+            <button onclick="fazerLogout()" class="btn btn-sair">Sair</button>
+        </div>
+    </header>
+
+    <!-- ==================================================================== -->
+    <!-- TELA 2: VISÃO DO USUÁRIO (COLABORADOR)                               -->
+    <!-- ==================================================================== -->
+    <main id="tela-usuario" class="container oculto">
+        <!-- Layout em 2 colunas: Formulário à esquerda e Lista à direita -->
+        <div class="grid-usuario">
+            <!-- Cartão 1: Abertura de novo chamado -->
+            <div class="card">
+                <h3>Abrir Novo Chamado</h3>
+                <p class="texto-apoio">Descreva o problema para a equipe de T.I. analisar.</p>
+
+                <form id="form-novo-chamado">
+                    <!-- Campo de título resumido -->
+                    <div class="campo">
+                        <label for="chamado-titulo">Título do Problema</label>
+                        <input type="text" id="chamado-titulo" placeholder="Ex: Impressora não imprime" required>
+                    </div>
+
+                    <!-- Linha com dois campos lado a lado -->
+                    <div class="linha-dupla">
+                        <!-- Select com os mesmos valores do ENUM 'categoria' do MySQL -->
+                        <div class="campo">
+                            <label for="chamado-categoria">Categoria</label>
+                            <select id="chamado-categoria" required>
+                                <option value="Hardware">Hardware (PC, Monitor, Teclado)</option>
+                                <option value="Software">Software (Sistemas, Office)</option>
+                                <option value="Rede">Rede / Internet / Wi-Fi</option>
+                                <option value="Acesso">Acesso / Senhas / E-mail</option>
+                            </select>
+                        </div>
+
+                        <!-- Select com os mesmos valores do ENUM 'prioridade' do MySQL -->
+                        <div class="campo">
+                            <label for="chamado-prioridade">Urgência</label>
+                            <select id="chamado-prioridade" required>
+                                <option value="Baixa">Baixa</option>
+                                <option value="Media" selected>Média</option>
+                                <option value="Alta">Alta (Parado)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Área de texto para detalhar o problema -->
+                    <div class="campo">
+                        <label for="chamado-descricao">Descrição Detalhada</label>
+                        <textarea id="chamado-descricao" rows="4" placeholder="Explique o que aconteceu, mensagens de erro, etc." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primario btn-bloco">Enviar Chamado</button>
+                </form>
+            </div>
+
+            <!-- Cartão 2: Histórico de chamados do colaborador -->
+            <div class="card">
+                <div class="cabecalho-card">
+                    <h3>Meus Chamados</h3>
+                    <button onclick="carregarChamados()" class="btn btn-secundario">Atualizar</button>
+                </div>
+                <!-- Div vazia que será preenchida dinamicamente pelo app.js -->
+                <div id="lista-chamados-usuario" class="lista-cards"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================================================================== -->
+    <!-- TELA 3: VISÃO DO ADMINISTRADOR (EQUIPE DE T.I.)                      -->
+    <!-- ==================================================================== -->
+    <main id="tela-admin" class="container oculto">
+        <!-- Linha de 4 cartões indicadores (KPIs) calculados via JavaScript -->
+        <section class="grid-kpis">
+            <div class="kpi-card">
+                <span>Total de Chamados</span>
+                <strong id="kpi-total">0</strong>
+            </div>
+            <div class="kpi-card kpi-aberto">
+                <span>Abertos</span>
+                <strong id="kpi-abertos">0</strong>
+            </div>
+            <div class="kpi-card kpi-andamento">
+                <span>Em Andamento</span>
+                <strong id="kpi-andamento">0</strong>
+            </div>
+            <div class="kpi-card kpi-resolvido">
+                <span>Resolvidos</span>
+                <strong id="kpi-resolvidos">0</strong>
+            </div>
+        </section>
+
+        <!-- Cartão principal com a fila completa de chamados da empresa -->
+        <section class="card">
+            <div class="cabecalho-card">
+                <h3>Fila de Atendimento - Equipe de T.I.</h3>
+                <!-- Filtro de status em tempo real -->
+                <div class="filtros-admin">
+                    <select id="filtro-status" onchange="renderizarTabelaAdmin()">
+                        <option value="Todos">Todos os Status</option>
+                        <option value="Aberto">Somente Abertos</option>
+                        <option value="Em Andamento">Em Andamento</option>
+                        <option value="Resolvido">Resolvidos</option>
+                    </select>
+                    <button onclick="carregarChamados()" class="btn btn-secundario">Atualizar Fila</button>
+                </div>
+            </div>
+
+            <!-- Tabela gerencial com rolagem horizontal em telas estreitas -->
+            <div class="tabela-responsiva">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#ID</th>
+                            <th>Solicitante / Setor</th>
+                            <th>Problema</th>
+                            <th>Categoria</th>
+                            <th>Prioridade</th>
+                            <th>Status</th>
+                            <th>Técnico</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <!-- Corpo da tabela preenchido pelo app.js com os dados vindos do MySQL -->
+                    <tbody id="tabela-chamados-admin"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================================================================== -->
+    <!-- MODAL DE ATENDIMENTO (Janela sobreposta usada pelo Admin de T.I.)    -->
+    <!-- ==================================================================== -->
+    <div id="modal-atendimento" class="modal-fundo oculto">
+        <div class="modal-caixa">
+            <div class="cabecalho-card">
+                <h3 id="modal-titulo">Atender Chamado #0</h3>
+                <button onclick="fecharModal()" class="btn-fechar">&times;</button>
+            </div>
+
+            <!-- Bloco de leitura com os dados enviados pelo usuário -->
+            <div class="detalhes-chamado-modal">
+                <p><strong>Solicitante:</strong> <span id="modal-solicitante"></span></p>
+                <p><strong>Descrição do Usuário:</strong></p>
+                <p id="modal-descricao" class="caixa-descricao"></p>
+            </div>
+
+            <!-- Formulário de resposta técnica (envia requisição PUT para a API) -->
+            <form id="form-atendimento-ti">
+                <!-- Input invisível que guarda o ID do chamado em edição -->
+                <input type="hidden" id="modal-chamado-id">
+
+                <div class="linha-dupla">
+                    <!-- Select para mudar a situação do ticket -->
+                    <div class="campo">
+                        <label for="modal-status">Status do Atendimento</label>
+                        <select id="modal-status" required>
+                            <option value="Aberto">Aberto</option>
+                            <option value="Em Andamento">Em Andamento</option>
+                            <option value="Resolvido">Resolvido</option>
+                        </select>
+                    </div>
+
+                    <!-- Campo com o nome do técnico responsável -->
+                    <div class="campo">
+                        <label for="modal-tecnico">Técnico Responsável</label>
+                        <input type="text" id="modal-tecnico" required>
+                    </div>
+                </div>
+
+                <!-- Resposta técnica que aparecerá no painel do usuário -->
+                <div class="campo">
+                    <label for="modal-solucao">Parecer / Solução Técnica</label>
+                    <textarea id="modal-solucao" rows="4" placeholder="Descreva o procedimento realizado ou orientação para o usuário..."></textarea>
+                </div>
+
+                <div class="acoes-modal">
+                    <button type="button" onclick="fecharModal()" class="btn btn-secundario">Cancelar</button>
+                    <button type="submit" class="btn btn-primario">Salvar Atendimento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Carrega o script JavaScript ao final do body para garantir que todo o HTML já existe -->
+    <script src="app.js"></script>
+</body>
+</html>
